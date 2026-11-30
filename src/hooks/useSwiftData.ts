@@ -54,7 +54,7 @@ const DEFAULT_STATS: SwiftStats = {
 
 // SwiftCash token contract on BNB Smart Chain testnet (chain id 97)
 const RPC_URL = 'https://bsc-dataseed.bnbchain.org';
-const TOKEN_ADDRESS = '0x7E6FdC9261CF2439700a84E4E5D833cC8AB1D0a2';
+const TOKEN_ADDRESS = '0x5549Ed1E008fEd5D7F242C60b524509E74DDA5EC';
 const RATE_FIXED_POINT = 1e25; // currentAnnualInterestRate() returns % with 25 decimals
 const TOKEN_DECIMALS = 1e18;
 
