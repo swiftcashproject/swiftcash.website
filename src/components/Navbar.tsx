@@ -52,7 +52,7 @@ export default function Navbar() {
               </a>
             ))}
             <a
-              href="https://explorer.swiftcash.cc/"
+              href="https://bscscan.com/token/0x5549Ed1E008fEd5D7F242C60b524509E74DDA5EC"
               target="_blank"
               rel="noopener noreferrer"
               className="group flex items-center gap-2 text-sm font-semibold px-4 py-2 rounded-lg bg-sky-500 text-white hover:bg-sky-400 transition-all duration-200 shadow-lg shadow-sky-500/25 hover:shadow-sky-400/40 hover:scale-105"
