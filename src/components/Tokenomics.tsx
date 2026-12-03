@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
-import { Scale, Gauge, CalendarRange, ChartLine, Layers, ChartNoAxesColumn, ChartSpline, CircleCheck, UsersRound } from 'lucide-react';
+import { Scale, Gauge, CalendarRange, ChartLine, Layers, ChartNoAxesColumn, ChartSpline, CircleCheck, History as HistoryIcon, TrendingUp, TrendingDown } from 'lucide-react';
 import type { SwiftData } from '@/hooks/useSwiftData';
 import { useCountUp } from '@/hooks/useCountUp';
+import { useRateHistory } from '@/hooks/useRateHistory';
+import RateHistoryChart from '@/components/RateHistoryChart';
 import { formatSupply } from '@/utils/format';
 
 interface TokenomicsProps {
@@ -29,6 +31,22 @@ export default function Tokenomics({ data }: TokenomicsProps) {
   const participation = useCountUp(participationRate, inView);
   const inflation = useCountUp(annualizedInflation, inView);
 
+  const {
+    points: ratePoints,
+    latestRate,
+    loading: rateLoading,
+    error: rateError
+  } = useRateHistory();
+
+  const rateTrendChange =
+    latestRate !== null && ratePoints !== null && ratePoints.length > 1
+      ? latestRate - ratePoints[0].rate
+      : null;
+
+  const rateTrendUp = rateTrendChange !== null
+    ? rateTrendChange >= 0
+    : true;
+
   const ratePosition = Math.min(100, Math.max(0, ((rate - 1) / 9) * 100));
 
   return (
@@ -54,7 +72,10 @@ export default function Tokenomics({ data }: TokenomicsProps) {
             <div className="text-6xl sm:text-7xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-blue-500">
               {rate.toFixed(2)}%
             </div>
-            <div className="mt-2 text-center text-slate-400">Interest is minted and paid by the SwiftCash protocol <CircleCheck size={17} className="inline-block align-[-3px] text-emerald-400" /></div>
+            <div className="mt-2 text-center text-slate-400">
+              Interest is minted and paid by the SwiftCash protocol{' '}
+              <CircleCheck size={17} className="inline-block align-[-3px] text-emerald-400" />
+            </div>
           </div>
 
           {/* Rate bar */}
@@ -91,6 +112,57 @@ export default function Tokenomics({ data }: TokenomicsProps) {
               <div className="text-2xl font-bold text-white">
                 {annualizedInflation === null ? '--' : `${inflation.toFixed(2)}%`}
               </div>
+            </div>
+          </div>
+
+          {/* Interest rate history */}
+          <div className="mt-10 p-6 sm:p-8 rounded-2xl bg-slate-950/60 border border-slate-800/60">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
+              <div>
+                <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                  <HistoryIcon size={18} className="text-sky-400" />
+                  Interest Rate History
+                </h3>
+                <p className="text-sm text-slate-500">On-chain rate changes voted by stakeholders</p>
+              </div>
+
+              {latestRate !== null && (
+                <div className="flex items-center gap-4">
+                  <div className="text-right">
+                    <div className="text-xs text-slate-500 uppercase tracking-wider mb-0.5">Latest Rate</div>
+                    <div className="text-2xl font-bold text-white">{latestRate.toFixed(2)}%</div>
+                  </div>
+
+                  {rateTrendChange !== null && (
+                    <div
+                      className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-semibold ${
+                        rateTrendUp
+                          ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                          : 'bg-red-500/10 text-red-400 border border-red-500/20'
+                      }`}
+                    >
+                      {rateTrendUp
+                        ? <TrendingUp size={16} />
+                        : <TrendingDown size={16} />}
+                      {rateTrendChange >= 0 ? '+' : ''}{rateTrendChange.toFixed(2)}%
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="relative h-[300px]">
+              {rateLoading ? (
+                <div className="flex items-center justify-center h-full">
+                  <div className="w-10 h-10 border-3 border-sky-500 border-t-transparent rounded-full animate-spin" />
+                </div>
+              ) : ratePoints ? (
+                <RateHistoryChart points={ratePoints} />
+              ) : (
+                <div className="flex items-center justify-center h-full text-slate-500 text-sm">
+                  {rateError ?? 'Rate history unavailable'}
+                </div>
+              )}
             </div>
           </div>
 

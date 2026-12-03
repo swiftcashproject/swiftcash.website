@@ -23,7 +23,7 @@ const TIMELINE: TimelineEvent[] = [
   {
     year: 'November 2026',
     title: 'Migration to the BNB Chain',
-    description: 'On November 25, 2026, SwiftCash transitioned to a native BEP-20 token on the BNB Chain. An additional ~15M SWIFT was minted to establish permanent liquidity pools.',
+    description: 'On November 25-30, 2026, SwiftCash transitioned to a native BEP-20 token on the BNB Chain. An additional ~16M SWIFT was minted to establish permanent liquidity pools.',
     icon: <Luggage size={24} />,
   },
   {
