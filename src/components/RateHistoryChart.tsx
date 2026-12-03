@@ -1,3 +1,4 @@
+
 import type { RatePoint } from '@/hooks/useRateHistory';
 
 interface RateHistoryChartProps {
@@ -6,6 +7,7 @@ interface RateHistoryChartProps {
 
 const WIDTH = 1200;
 const HEIGHT = 300;
+const MOBILE_HEIGHT = 220;
 const PADDING_X = 40;
 const PADDING_TOP = 20;
 const PADDING_BOTTOM = 34;
@@ -13,7 +15,7 @@ const PADDING_BOTTOM = 34;
 export default function RateHistoryChart({ points }: RateHistoryChartProps) {
   if (points.length < 2) {
     return (
-      <div className="flex items-center justify-center h-[300px] text-slate-500 text-sm">
+      <div className="flex items-center justify-center h-[220px] md:h-[300px] text-slate-500 text-sm">
         Not enough rate history to chart yet
       </div>
     );
@@ -23,7 +25,7 @@ export default function RateHistoryChart({ points }: RateHistoryChartProps) {
   const min = Math.min(...rates);
   const max = Math.max(...rates);
   const range = max - min || 1;
-  // Keep the line comfortably inside the frame even for a flat series
+
   const yMin = min - range * 0.1;
   const yMax = max + range * 0.1;
   const yRange = yMax - yMin;
@@ -51,16 +53,21 @@ export default function RateHistoryChart({ points }: RateHistoryChartProps) {
 
   const firstTime = points[0].time;
   const lastTime = points[points.length - 1].time;
+
   const fmtDate = (t: number) =>
-    new Date(t * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    new Date(t * 1000).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
 
   const yTicks = [yMax, (yMax + yMin) / 2, yMin];
 
   return (
-    <div>
+    <div className="w-full">
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        className="w-full h-auto"
+        className="block w-full h-[220px] md:h-auto"
         preserveAspectRatio="none"
         role="img"
         aria-label="Interest rate history chart"
@@ -74,6 +81,7 @@ export default function RateHistoryChart({ points }: RateHistoryChartProps) {
 
         {yTicks.map((tick, i) => {
           const y = PADDING_TOP + chartHeight - ((tick - yMin) / yRange) * chartHeight;
+
           return (
             <g key={i}>
               <line
@@ -85,7 +93,13 @@ export default function RateHistoryChart({ points }: RateHistoryChartProps) {
                 strokeWidth="1"
                 strokeDasharray="4 4"
               />
-              <text x={PADDING_X - 8} y={y + 4} textAnchor="end" fill="#64748b" fontSize="13">
+              <text
+                x={PADDING_X - 8}
+                y={y + 4}
+                textAnchor="end"
+                fill="#64748b"
+                fontSize="13"
+              >
                 {tick.toFixed(2)}%
               </text>
             </g>
@@ -93,6 +107,7 @@ export default function RateHistoryChart({ points }: RateHistoryChartProps) {
         })}
 
         <path d={areaData} fill={`url(#${gradientId})`} />
+
         <path
           d={pathData}
           fill="none"
@@ -101,8 +116,16 @@ export default function RateHistoryChart({ points }: RateHistoryChartProps) {
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <circle cx={last.x} cy={last.y} r="4" fill={strokeColor} className="animate-pulse" />
+
+        <circle
+          cx={last.x}
+          cy={last.y}
+          r="4"
+          fill={strokeColor}
+          className="animate-pulse"
+        />
       </svg>
+
       <div className="flex justify-between text-xs text-slate-500 mt-1">
         <span>{fmtDate(firstTime)}</span>
         <span>{fmtDate(lastTime)}</span>
