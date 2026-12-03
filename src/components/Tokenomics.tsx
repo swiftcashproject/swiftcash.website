@@ -151,7 +151,7 @@ export default function Tokenomics({ data }: TokenomicsProps) {
               )}
             </div>
 
-            <div className="relative h-[300px]">
+            <div className="relative h-[200px] md:h-[300px]">
               {rateLoading ? (
                 <div className="flex items-center justify-center h-full">
                   <div className="w-10 h-10 border-3 border-sky-500 border-t-transparent rounded-full animate-spin" />
