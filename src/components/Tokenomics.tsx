@@ -123,7 +123,7 @@ export default function Tokenomics({ data }: TokenomicsProps) {
                   <HistoryIcon size={18} className="text-sky-400" />
                   Interest Rate History
                 </h3>
-                <p className="text-sm text-slate-500">On-chain rate hikes/cuts</p>
+                <p className="text-sm text-slate-500">On-chain rate adjustments by stakeholders</p>
               </div>
 
               {latestRate !== null && (
