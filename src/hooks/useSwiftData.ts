@@ -1,12 +1,14 @@
+
 import { useState, useEffect, useCallback } from 'react';
 
 export interface SwiftMarketData {
   price: number;
   marketCap: number;
   volume24h: number;
+  liquidity: number;
   circulatingSupply: number;
   totalSupply: number;
-  maxSupply: number | null;
+  maxSupply: number | string | null;
   priceChange24h: number;
   priceChange7d: number;
   priceChange30d: number;
@@ -19,7 +21,6 @@ export interface SwiftMarketData {
   low24h: number;
   sparkline: number[];
   lastUpdated: string;
-  logoUrl: string;
 }
 
 export interface SwiftStats {
@@ -52,17 +53,328 @@ const DEFAULT_STATS: SwiftStats = {
   annualizedInflation: null,
 };
 
-// SwiftCash token contract on BNB Smart Chain testnet (chain id 97)
+// BNB Smart Chain mainnet
 const RPC_URL = 'https://bsc-dataseed.bnbchain.org';
 const TOKEN_ADDRESS = '0x5549Ed1E008fEd5D7F242C60b524509E74DDA5EC';
-const RATE_FIXED_POINT = 1e25; // currentAnnualInterestRate() returns % with 25 decimals
+
+const RATE_FIXED_POINT = 1e25;
 const TOKEN_DECIMALS = 1e18;
 
 const SEL_CURRENT_ANNUAL_INTEREST_RATE = '0xead600d1';
 const SEL_TOTAL_SUPPLY = '0x18160ddd';
+const SEL_VIRTUAL_TOTAL_SUPPLY = '0x13aecab1';
 const SEL_BALANCE_OF = '0x70a08231';
 
-async function ethCall(to: string, data: string): Promise<string | null> {
+// GeckoTerminal configuration
+const GECKO_API = 'https://api.geckoterminal.com/api/v2';
+const GECKO_NETWORK = 'bsc';
+
+const SWIFT_USDT_POOL =
+  '0x4743b91c256281acf8418bfc40cbfd8da89d9e02a9a2f691a71596a09203a3bb';
+
+const APPROVED_POOLS = [
+  SWIFT_USDT_POOL,
+  '0x34870e037b6ad0df305ee6dd4fa79a7cab85a0350c57f642be2e58b0bbda4743',
+  '0x3ab35066ef2bd9421d8cc683d3fe4cf20fa66dd09a9039b538bad05fca2cfcba',
+];
+
+// Hardcoded historical statistics
+const ALL_TIME_HIGH = 0.006721;
+const ALL_TIME_LOW = 0.00001864;
+const MARKET_CAP_RANK = 5000;
+
+// Cache configuration
+const CACHE_KEY = 'swiftcash_market_data_v1';
+const CACHE_TTL = 20 * 60 * 1000;
+
+// Historical data configuration
+const HISTORY_DAYS = 30;
+const CHART_DAYS = 7;
+const HOURLY_CANDLES = HISTORY_DAYS * 24;
+
+interface CachedMarketData {
+  timestamp: number;
+  data: SwiftMarketData;
+}
+
+interface OnChainData {
+  stats: Partial<SwiftStats>;
+  circulatingSupply: number;
+  virtualTotalSupply: number;
+}
+
+interface GeckoPool {
+  id: string;
+  attributes: {
+    address?: string;
+    base_token_price_usd?: string;
+    quote_token_price_usd?: string;
+    volume_usd?: {
+      h24?: string;
+    };
+    reserve_in_usd?: string;
+  };
+  relationships?: {
+    base_token?: {
+      data?: {
+        id?: string;
+      };
+    };
+    quote_token?: {
+      data?: {
+        id?: string;
+      };
+    };
+  };
+}
+
+interface GeckoOHLCVResponse {
+  data?: {
+    attributes?: {
+      ohlcv_list?: number[][];
+    };
+  };
+}
+
+function toNumber(value: unknown): number {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+async function fetchGeckoJson<T>(url: string): Promise<T> {
+  const res = await fetch(url, {
+    headers: {
+      Accept: 'application/json;version=20230203',
+    },
+  });
+
+  if (!res.ok) {
+    if (res.status === 429) throw new Error('rate_limited');
+    throw new Error('gecko_fetch_failed');
+  }
+
+  return res.json();
+}
+
+function getCachedMarketData(): CachedMarketData | null {
+  try {
+    const saved = localStorage.getItem(CACHE_KEY);
+    if (!saved) return null;
+
+    const parsed = JSON.parse(saved) as CachedMarketData;
+
+    if (
+      typeof parsed.timestamp !== 'number' ||
+      !parsed.data ||
+      typeof parsed.data.price !== 'number' ||
+      !Array.isArray(parsed.data.sparkline)
+    ) {
+      return null;
+    }
+
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function saveCachedMarketData(
+  data: SwiftMarketData,
+  timestamp: number
+): void {
+  try {
+    localStorage.setItem(
+      CACHE_KEY,
+      JSON.stringify({ timestamp, data })
+    );
+  } catch {
+    // Continue normally if localStorage is unavailable.
+  }
+}
+
+function getPoolAddress(pool: GeckoPool): string {
+  return (
+    pool.attributes.address ??
+    pool.id.split('_').slice(1).join('_')
+  ).toLowerCase();
+}
+
+function getPoolTokenPrice(pool: GeckoPool): number {
+  const tokenAddress = TOKEN_ADDRESS.toLowerCase();
+
+  const baseTokenId =
+    pool.relationships?.base_token?.data?.id?.toLowerCase() ?? '';
+
+  const quoteTokenId =
+    pool.relationships?.quote_token?.data?.id?.toLowerCase() ?? '';
+
+  if (baseTokenId.endsWith(tokenAddress)) {
+    return toNumber(pool.attributes.base_token_price_usd);
+  }
+
+  if (quoteTokenId.endsWith(tokenAddress)) {
+    return toNumber(pool.attributes.quote_token_price_usd);
+  }
+
+  return 0;
+}
+
+function calculatePriceChange(
+  candles: number[][],
+  currentPrice: number,
+  hoursAgo: number
+): number {
+  const targetTimestamp =
+    Math.floor(Date.now() / 1000) - hoursAgo * 3600;
+
+  const previousCandle = [...candles]
+    .reverse()
+    .find((candle) => candle[0] <= targetTimestamp);
+
+  if (!previousCandle || previousCandle[4] <= 0) {
+    return 0;
+  }
+
+  return ((currentPrice / previousCandle[4]) - 1) * 100;
+}
+
+async function fetchGeckoMarketData(): Promise<SwiftMarketData> {
+  // Request 1: Fetch all three approved pools.
+  const poolsUrl =
+    `${GECKO_API}/networks/${GECKO_NETWORK}/pools/multi/` +
+    APPROVED_POOLS.join(',') +
+    '?include=base_token,quote_token';
+
+  // Request 2: Fetch 30 days of hourly history from SWIFT/USDT.
+  const candlesUrl =
+    `${GECKO_API}/networks/${GECKO_NETWORK}/pools/` +
+    `${SWIFT_USDT_POOL}/ohlcv/hour` +
+    `?aggregate=1&limit=${HOURLY_CANDLES}` +
+    `&currency=usd&token=${TOKEN_ADDRESS}`;
+
+  const [poolResponse, candleResponse] = await Promise.all([
+    fetchGeckoJson<{ data?: GeckoPool[] }>(poolsUrl),
+    fetchGeckoJson<GeckoOHLCVResponse>(candlesUrl),
+  ]);
+
+  const pools = poolResponse.data ?? [];
+
+  // Ensure all three configured pools were returned.
+  for (const address of APPROVED_POOLS) {
+    const found = pools.some(
+      (pool) => getPoolAddress(pool) === address.toLowerCase()
+    );
+
+    if (!found) {
+      throw new Error('approved_pool_missing');
+    }
+  }
+
+  const referencePool = pools.find(
+    (pool) =>
+      getPoolAddress(pool) === SWIFT_USDT_POOL.toLowerCase()
+  );
+
+  if (!referencePool) {
+    throw new Error('reference_pool_missing');
+  }
+
+  // Aggregate volume and liquidity across approved pools only.
+  const volume24h = pools.reduce(
+    (total, pool) =>
+      total + toNumber(pool.attributes.volume_usd?.h24),
+    0
+  );
+
+  const liquidity = pools.reduce(
+    (total, pool) =>
+      total + toNumber(pool.attributes.reserve_in_usd),
+    0
+  );
+
+  // SWIFT/USDT is the sole price reference.
+  const price = getPoolTokenPrice(referencePool);
+
+  if (price <= 0) {
+    throw new Error('invalid_reference_price');
+  }
+
+  // Candle format: [timestamp, open, high, low, close, volume].
+  const rawCandles =
+    candleResponse.data?.attributes?.ohlcv_list ?? [];
+
+  const candles = rawCandles
+    .filter(
+      (candle) =>
+        Array.isArray(candle) &&
+        candle.length >= 6 &&
+        candle.every((value) => Number.isFinite(value))
+    )
+    .sort((a, b) => a[0] - b[0]);
+
+  if (candles.length === 0) {
+    throw new Error('no_historical_data');
+  }
+
+  const now = Math.floor(Date.now() / 1000);
+  const oneDayAgo = now - 24 * 3600;
+  const sevenDaysAgo = now - CHART_DAYS * 24 * 3600;
+
+  const last24Hours = candles.filter(
+    (candle) => candle[0] >= oneDayAgo - 3600
+  );
+
+  const lastSevenDays = candles.filter(
+    (candle) => candle[0] >= sevenDaysAgo
+  );
+
+  const high24h =
+    last24Hours.length > 0
+      ? Math.max(...last24Hours.map((candle) => candle[2]))
+      : price;
+
+  const low24h =
+    last24Hours.length > 0
+      ? Math.min(...last24Hours.map((candle) => candle[3]))
+      : price;
+
+  const sparkline = lastSevenDays.map(
+    (candle) => candle[4]
+  );
+
+  return {
+    price,
+    marketCap: 0,
+    volume24h,
+    liquidity,
+    circulatingSupply: 0,
+    totalSupply: 0,
+    maxSupply: '∞',
+
+    priceChange24h: calculatePriceChange(candles, price, 24),
+    priceChange7d: calculatePriceChange(candles, price, 24 * 7),
+    priceChange30d: calculatePriceChange(candles, price, 24 * 30),
+
+    ath: ALL_TIME_HIGH,
+    athChangePercentage:
+      ((price / ALL_TIME_HIGH) - 1) * 100,
+
+    atl: ALL_TIME_LOW,
+    atlChangePercentage:
+      ((price / ALL_TIME_LOW) - 1) * 100,
+
+    marketCapRank: MARKET_CAP_RANK,
+    high24h,
+    low24h,
+    sparkline,
+    lastUpdated: new Date().toISOString(),
+  };
+}
+
+async function ethCall(
+  to: string,
+  data: string
+): Promise<string | null> {
   try {
     const res = await fetch(RPC_URL, {
       method: 'POST',
@@ -74,9 +386,19 @@ async function ethCall(to: string, data: string): Promise<string | null> {
         params: [{ to, data }, 'latest'],
       }),
     });
+
     if (!res.ok) return null;
+
     const json = await res.json();
-    if (json.error || typeof json.result !== 'string' || json.result === '0x') return null;
+
+    if (
+      json.error ||
+      typeof json.result !== 'string' ||
+      json.result === '0x'
+    ) {
+      return null;
+    }
+
     return json.result;
   } catch {
     return null;
@@ -87,34 +409,64 @@ function decodeUint(hex: string): number {
   return Number(BigInt(hex));
 }
 
-export async function fetchOnChainStats(): Promise<Partial<SwiftStats>> {
+export async function fetchOnChainStats(): Promise<OnChainData | null> {
   const selfBalanceData =
     SEL_BALANCE_OF +
     TOKEN_ADDRESS.toLowerCase().replace(/^0x/, '').padStart(64, '0');
 
-  const [rateHex, supplyHex, depositsHex] = await Promise.all([
+  const [
+    rateHex,
+    circulatingSupplyHex,
+    virtualTotalSupplyHex,
+    depositsHex,
+  ] = await Promise.all([
     ethCall(TOKEN_ADDRESS, SEL_CURRENT_ANNUAL_INTEREST_RATE),
     ethCall(TOKEN_ADDRESS, SEL_TOTAL_SUPPLY),
+    ethCall(TOKEN_ADDRESS, SEL_VIRTUAL_TOTAL_SUPPLY),
     ethCall(TOKEN_ADDRESS, selfBalanceData),
   ]);
 
-  if (rateHex === null || supplyHex === null || depositsHex === null) return {};
+  if (
+    rateHex === null ||
+    circulatingSupplyHex === null ||
+    virtualTotalSupplyHex === null ||
+    depositsHex === null
+  ) {
+    return null;
+  }
 
-  const interestRate = decodeUint(rateHex) / RATE_FIXED_POINT;
-  const totalSupplyOnChain = decodeUint(supplyHex) / TOKEN_DECIMALS;
-  const totalDeposits = decodeUint(depositsHex) / TOKEN_DECIMALS;
+  const interestRate =
+    decodeUint(rateHex) / RATE_FIXED_POINT;
 
-  if (totalSupplyOnChain <= 0) return {};
+  const circulatingSupply =
+    decodeUint(circulatingSupplyHex) / TOKEN_DECIMALS;
 
-  const participationRate = (totalDeposits / totalSupplyOnChain) * 100;
-  const annualizedInflation = (participationRate / 100) * interestRate;
+  const virtualTotalSupply =
+    decodeUint(virtualTotalSupplyHex) / TOKEN_DECIMALS;
+
+  const totalDeposits =
+    decodeUint(depositsHex) / TOKEN_DECIMALS;
+
+  if (circulatingSupply <= 0 || virtualTotalSupply <= 0) {
+    return null;
+  }
+
+  const participationRate =
+    (totalDeposits / circulatingSupply) * 100;
+
+  const annualizedInflation =
+    (participationRate / 100) * interestRate;
 
   return {
-    interestRate,
-    totalDeposits,
-    totalSupplyOnChain,
-    participationRate,
-    annualizedInflation,
+    circulatingSupply,
+    virtualTotalSupply,
+    stats: {
+      interestRate,
+      totalDeposits,
+      totalSupplyOnChain: circulatingSupply,
+      participationRate,
+      annualizedInflation,
+    },
   };
 }
 
@@ -124,69 +476,101 @@ export function useSwiftData(): SwiftData {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchData = useCallback(async () => {
-    try {
-      setLoading(true);
+  const fetchData = useCallback(async (forceRefresh = false) => {
+    const cached = getCachedMarketData();
+
+    const cacheIsFresh =
+      !forceRefresh &&
+      cached !== null &&
+      Date.now() - cached.timestamp < CACHE_TTL;
+
+    let marketData: SwiftMarketData | null = null;
+    let cacheTimestamp = Date.now();
+
+    if (cacheIsFresh && cached) {
+      marketData = cached.data;
+      cacheTimestamp = cached.timestamp;
+
+      setMarket(marketData);
+      setLoading(false);
+      setError(null);
+    } else {
+      if (cached) {
+        marketData = cached.data;
+        cacheTimestamp = cached.timestamp;
+        setMarket(marketData);
+      } else {
+        setLoading(true);
+      }
+
       setError(null);
 
-      const res = await fetch(
-        'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=swiftcash&sparkline=true&price_change_percentage=24h,7d,30d'
-      );
+      try {
+        marketData = await fetchGeckoMarketData();
+        cacheTimestamp = Date.now();
 
-      if (!res.ok) {
-        if (res.status === 429) throw new Error('rate_limited');
-        throw new Error('fetch_failed');
+        setMarket(marketData);
+        saveCachedMarketData(marketData, cacheTimestamp);
+      } catch (e: unknown) {
+        const msg = e instanceof Error ? e.message : 'unknown';
+
+        if (cached) {
+          setMarket(cached.data);
+        }
+
+        if (msg === 'rate_limited') {
+          setError(
+            'Live data temporarily unavailable due to API rate limits. Please try again later.'
+          );
+        } else {
+          setError(
+            'Unable to fetch live market data. Please try again later.'
+          );
+        }
+      } finally {
+        setLoading(false);
       }
-
-      const json = await res.json();
-      if (json.status?.error_code) throw new Error('api_error');
-
-      const d = json[0];
-      if (!d) throw new Error('no_data');
-
-      setMarket({
-        price: d.current_price ?? 0,
-        marketCap: d.market_cap ?? 0,
-        volume24h: d.total_volume ?? 0,
-        circulatingSupply: d.circulating_supply ?? 0,
-        totalSupply: d.total_supply ?? 0,
-        maxSupply: d.max_supply ?? null,
-        priceChange24h: d.price_change_percentage_24h ?? 0,
-        priceChange7d: d.price_change_percentage_7d_in_currency ?? 0,
-        priceChange30d: d.price_change_percentage_30d_in_currency ?? 0,
-        ath: d.ath ?? 0,
-        athChangePercentage: d.ath_change_percentage ?? 0,
-        atl: d.atl ?? 0,
-        atlChangePercentage: d.atl_change_percentage ?? 0,
-        marketCapRank: d.market_cap_rank ?? 0,
-        high24h: d.high_24h ?? 0,
-        low24h: d.low_24h ?? 0,
-        sparkline: d.sparkline_in_7d?.price ?? [],
-        lastUpdated: d.last_updated ?? new Date().toISOString(),
-        logoUrl: d.image ?? '',
-      });
-    } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : 'unknown';
-      if (msg === 'rate_limited') {
-        setError('Live data temporarily unavailable due to API rate limits. Please try again later.');
-      } else {
-        setError('Unable to fetch live market data. Please try again later.');
-      }
-    } finally {
-      setLoading(false);
     }
 
+    // Fetch contract data independently of the market-data cache.
     const onChain = await fetchOnChainStats();
-    if (Object.keys(onChain).length > 0) {
-      setStats((prev) => ({ ...prev, ...onChain }));
+
+    if (onChain) {
+      setStats((prev) => ({ ...prev, ...onChain.stats }));
+
+      if (marketData) {
+        const updatedMarket: SwiftMarketData = {
+          ...marketData,
+          circulatingSupply: onChain.circulatingSupply,
+          totalSupply: onChain.virtualTotalSupply,
+          marketCap:
+            marketData.price * onChain.circulatingSupply,
+          maxSupply: '∞',
+        };
+
+        setMarket(updatedMarket);
+        saveCachedMarketData(updatedMarket, cacheTimestamp);
+      }
     }
   }, []);
 
   useEffect(() => {
-    fetchData();
-    const interval = setInterval(fetchData, 3600000);
+    void fetchData();
+
+    const interval = setInterval(() => {
+      void fetchData();
+    }, CACHE_TTL);
+
     return () => clearInterval(interval);
   }, [fetchData]);
 
-  return { market, stats, loading, error, refetch: fetchData };
+  return {
+    market,
+    stats,
+    loading,
+    error,
+    refetch: () => {
+      void fetchData(true);
+    },
+  };
 }

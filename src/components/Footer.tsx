@@ -159,7 +159,7 @@ export default function Footer() {
           </p>
           {/* CoinGecko marquee */}
           <div className="mt-2 overflow-hidden">
-            <gecko-coin-price-marquee-widget ref={widgetRef} locale="en" dark-mode="true" outlined="true" coin-ids="bitcoin,ethereum,litecoin,dogecoin,swiftcash,hive,binancecoin,pancakeswap-token,dash" initial-currency="usd"></gecko-coin-price-marquee-widget>
+            <gecko-coin-price-marquee-widget ref={widgetRef} locale="en" dark-mode="true" outlined="true" coin-ids="bitcoin,ethereum,litecoin,dogecoin,hive,binancecoin,pancakeswap-token,dash" initial-currency="usd"></gecko-coin-price-marquee-widget>
           </div>
         </div>
       </div>

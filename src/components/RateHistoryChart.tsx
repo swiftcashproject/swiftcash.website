@@ -358,7 +358,7 @@ export default function RateHistoryChart({ points }: RateHistoryChartProps) {
       </div>
 
       {pinned && (
-        <div className="text-center text-xs text-slate-500 -mt-4">
+        <div className="hidden md:block text-center text-xs text-slate-500 -mt-4">
           Point selected · Click again to unlock
         </div>
       )}
