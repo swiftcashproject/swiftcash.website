@@ -68,7 +68,7 @@ export default function Stats({ data }: StatsProps) {
               icon={<ChartNoAxesCombined size={20} className="text-white" />}
               label="Market Cap"
               value={formatLargeNumber(m.marketCap)}
-              sublabel={`Rank #${formatNumber(m.marketCapRank)}`}
+              sublabel={`Liquidity: ${formatLargeNumber(m.liquidity)}`}
               accent="from-blue-500 to-indigo-600"
               delay={80}
             />
