@@ -85,7 +85,7 @@ const MARKET_CAP_RANK = 5000;
 
 // Cache configuration
 const CACHE_KEY = 'swiftcash_market_data_v1';
-const CACHE_TTL = 20 * 60 * 1000;
+const CACHE_TTL = 5 * 60 * 1000;
 
 // Historical data configuration
 const HISTORY_DAYS = 30;
@@ -231,11 +231,14 @@ function calculatePriceChange(
     .reverse()
     .find((candle) => candle[0] <= targetTimestamp);
 
-  if (!previousCandle || previousCandle[4] <= 0) {
+  // If insufficient history exists, use the earliest available candle.
+  const referenceCandle = previousCandle || candles[0];
+
+  if (!referenceCandle || referenceCandle[4] <= 0) {
     return 0;
   }
 
-  return ((currentPrice / previousCandle[4]) - 1) * 100;
+  return ((currentPrice / referenceCandle[4]) - 1) * 100;
 }
 
 async function fetchGeckoMarketData(): Promise<SwiftMarketData> {
