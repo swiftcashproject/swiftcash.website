@@ -79,8 +79,8 @@ const APPROVED_POOLS = [
 ];
 
 // Hardcoded historical statistics
-const ALL_TIME_HIGH = 0.006721;
-const ALL_TIME_LOW = 0.00001864;
+const ALL_TIME_HIGH = 0.011032;
+const ALL_TIME_LOW = 0.00001721;
 const MARKET_CAP_RANK = 5000;
 
 // Cache configuration

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 
-export function useCountUp(target: number | null, active: boolean, duration = 2000): number {
+export function useCountUp(target: number | null, active: boolean, duration = 1500): number {
   const [value, setValue] = useState(0);
 
   useEffect(() => {

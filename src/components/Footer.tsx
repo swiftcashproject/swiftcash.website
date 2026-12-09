@@ -67,28 +67,21 @@ const RESOURCE_LINKS = [
 ];
 
 export default function Footer() {
-  const widgetRef = useRef<HTMLElement>(null);
-
   useEffect(() => {
-    const injectFont = () => {
-      const w = widgetRef.current;
-      if (!w || !w.shadowRoot) return false;
-      const style = document.createElement('style');
-      style.textContent = `* { font-family: 'Oxanium', system-ui, sans-serif !important; }`;
-      w.shadowRoot.appendChild(style);
-      return true;
+    const script = document.createElement('script');
+    script.src = 'https://files.coinmarketcap.com/static/widget/coinMarquee.js';
+  
+    script.onload = () => {
+      window.__WIDGET_INIT?.();
     };
-
-    if (injectFont()) return;
-
-    const observer = new MutationObserver(() => {
-      if (injectFont()) observer.disconnect();
-    });
-    const w = widgetRef.current;
-    if (w) observer.observe(w, { childList: true, subtree: true });
-    return () => observer.disconnect();
+  
+    document.body.appendChild(script);
+  
+    return () => {
+      script.remove();
+    };
   }, []);
-
+  
   return (
     <footer id="community" className="relative bg-slate-950 border-t border-slate-800/60">
       <div className="absolute inset-0 bg-grid-pattern opacity-[0.02]" />
@@ -157,10 +150,7 @@ export default function Footer() {
           <p className="text-sm text-slate-500 max-w-2xl mx-auto">
             Not financial advice. Investments entail risks.
           </p>
-          {/* CoinGecko marquee */}
-          <div className="mt-2 overflow-hidden">
-            <gecko-coin-price-marquee-widget ref={widgetRef} locale="en" dark-mode="true" outlined="true" coin-ids="bitcoin,ethereum,litecoin,dogecoin,hive,binancecoin,pancakeswap-token,dash" initial-currency="usd"></gecko-coin-price-marquee-widget>
-          </div>
+          <div id="coinmarketcap-widget-marquee" coins="1,1027,1839,74,2,7186,131,5370,328,52,5426,32196" currency="USD" theme="dark" transparent="false" show-symbol-logo="true"></div>
         </div>
       </div>
     </footer>

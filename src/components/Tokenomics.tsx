@@ -40,7 +40,7 @@ export default function Tokenomics({ data }: TokenomicsProps) {
 
   const rateTrendChange =
     latestRate !== null && ratePoints !== null && ratePoints.length > 1
-      ? latestRate - ratePoints[0].rate
+      ? latestRate - ratePoints[ratePoints.length - 3].rate
       : null;
 
   const rateTrendUp = rateTrendChange !== null
@@ -144,7 +144,7 @@ export default function Tokenomics({ data }: TokenomicsProps) {
                       {rateTrendUp
                         ? <TrendingUp size={16} />
                         : <TrendingDown size={16} />}
-                      {rateTrendChange >= 0 ? '+' : ''}{rateTrendChange.toFixed(2)}%
+                      {rateTrendChange >= 0 ? '+' : ''}{(rateTrendChange * 100).toFixed(2)} bps
                     </div>
                   )}
                 </div>

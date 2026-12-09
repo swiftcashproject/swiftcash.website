@@ -1,3 +1,4 @@
+
 import type { SwiftData } from '@/hooks/useSwiftData';
 import Sparkline from './Sparkline';
 import { formatPrice, formatPercent } from '@/utils/format';
@@ -72,6 +73,18 @@ export default function ChartSection({ data }: ChartSectionProps) {
               </div>
             </div>
           )}
+        </div>
+
+        <div className="mt-4 text-center text-xs text-slate-500">
+          On-chain data powered by{' '}
+          <a
+            href="https://www.geckoterminal.com/bsc/pools/0x4743b91c256281acf8418bfc40cbfd8da89d9e02a9a2f691a71596a09203a3bb"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-slate-400 hover:text-sky-400 transition-colors underline underline-offset-2"
+          >
+            GeckoTerminal
+          </a>
         </div>
       </div>
     </section>
