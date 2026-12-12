@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useCallback } from 'react';
 
 export interface SwiftMarketData {
@@ -56,6 +55,7 @@ const DEFAULT_STATS: SwiftStats = {
 // BNB Smart Chain mainnet
 const RPC_URL = 'https://bsc-dataseed.bnbchain.org';
 const TOKEN_ADDRESS = '0x5549Ed1E008fEd5D7F242C60b524509E74DDA5EC';
+const PROTOCOL_LIQUIDITY = '0xBbc6fC2e26dCdf41C6a7bD05ea2D15fdCcF9bDc4';
 
 const RATE_FIXED_POINT = 1e25;
 const TOKEN_DECIMALS = 1e18;
@@ -64,6 +64,8 @@ const SEL_CURRENT_ANNUAL_INTEREST_RATE = '0xead600d1';
 const SEL_TOTAL_SUPPLY = '0x18160ddd';
 const SEL_VIRTUAL_TOTAL_SUPPLY = '0x13aecab1';
 const SEL_BALANCE_OF = '0x70a08231';
+const SEL_STAKED_BALANCE_OF = '0x16765391';
+const SEL_ACCRUED_INTEREST_OF = '0x97005268';
 
 // GeckoTerminal configuration
 const GECKO_API = 'https://api.geckoterminal.com/api/v2';
@@ -408,32 +410,64 @@ async function ethCall(
   }
 }
 
+function encodeAddressCalldata(
+  selector: string,
+  address: string
+): string {
+  return (
+    selector +
+    address.toLowerCase().replace(/^0x/, '').padStart(64, '0')
+  );
+}
+
 function decodeUint(hex: string): number {
   return Number(BigInt(hex));
 }
 
 export async function fetchOnChainStats(): Promise<OnChainData | null> {
-  const selfBalanceData =
-    SEL_BALANCE_OF +
-    TOKEN_ADDRESS.toLowerCase().replace(/^0x/, '').padStart(64, '0');
+  const selfBalanceData = encodeAddressCalldata(
+    SEL_BALANCE_OF,
+    TOKEN_ADDRESS
+  );
+  const liquidityBalanceData = encodeAddressCalldata(
+    SEL_BALANCE_OF,
+    PROTOCOL_LIQUIDITY
+  );
+  const liquidityStakedData = encodeAddressCalldata(
+    SEL_STAKED_BALANCE_OF,
+    PROTOCOL_LIQUIDITY
+  );
+  const liquidityInterestData = encodeAddressCalldata(
+    SEL_ACCRUED_INTEREST_OF,
+    PROTOCOL_LIQUIDITY
+  );
 
   const [
     rateHex,
-    circulatingSupplyHex,
+    totalSupplyHex,
     virtualTotalSupplyHex,
     depositsHex,
+    liquidityBalanceHex,
+    liquidityStakedHex,
+    liquidityInterestHex,
   ] = await Promise.all([
     ethCall(TOKEN_ADDRESS, SEL_CURRENT_ANNUAL_INTEREST_RATE),
     ethCall(TOKEN_ADDRESS, SEL_TOTAL_SUPPLY),
     ethCall(TOKEN_ADDRESS, SEL_VIRTUAL_TOTAL_SUPPLY),
     ethCall(TOKEN_ADDRESS, selfBalanceData),
+    ethCall(TOKEN_ADDRESS, liquidityBalanceData),
+    ethCall(TOKEN_ADDRESS, liquidityStakedData),
+    ethCall(TOKEN_ADDRESS, liquidityInterestData),
   ]);
 
   if (
     rateHex === null ||
-    circulatingSupplyHex === null ||
+    totalSupplyHex === null ||
     virtualTotalSupplyHex === null ||
-    depositsHex === null
+    depositsHex === null ||
+    liquidityBalanceHex === null ||
+    liquidityStakedHex === null ||
+    liquidityInterestHex === null
   ) {
     return null;
   }
@@ -441,8 +475,8 @@ export async function fetchOnChainStats(): Promise<OnChainData | null> {
   const interestRate =
     decodeUint(rateHex) / RATE_FIXED_POINT;
 
-  const circulatingSupply =
-    decodeUint(circulatingSupplyHex) / TOKEN_DECIMALS;
+  const rawTotalSupply =
+    decodeUint(totalSupplyHex) / TOKEN_DECIMALS;
 
   const virtualTotalSupply =
     decodeUint(virtualTotalSupplyHex) / TOKEN_DECIMALS;
@@ -450,12 +484,29 @@ export async function fetchOnChainStats(): Promise<OnChainData | null> {
   const totalDeposits =
     decodeUint(depositsHex) / TOKEN_DECIMALS;
 
-  if (circulatingSupply <= 0 || virtualTotalSupply <= 0) {
+  const liquidityBalance =
+    decodeUint(liquidityBalanceHex) / TOKEN_DECIMALS;
+
+  const liquidityStaked =
+    decodeUint(liquidityStakedHex) / TOKEN_DECIMALS;
+
+  const liquidityInterest =
+    decodeUint(liquidityInterestHex) / TOKEN_DECIMALS;
+
+  const protocolLiquidityTotal =
+    liquidityBalance + liquidityStaked + liquidityInterest;
+
+  if (rawTotalSupply <= 0 || virtualTotalSupply <= 0) {
     return null;
   }
 
+  const circulatingSupply = Math.max(
+    0,
+    virtualTotalSupply - protocolLiquidityTotal
+  );
+
   const participationRate =
-    (totalDeposits / circulatingSupply) * 100;
+    (totalDeposits / virtualTotalSupply) * 100;
 
   const annualizedInflation =
     (participationRate / 100) * interestRate;
@@ -466,7 +517,7 @@ export async function fetchOnChainStats(): Promise<OnChainData | null> {
     stats: {
       interestRate,
       totalDeposits,
-      totalSupplyOnChain: circulatingSupply,
+      totalSupplyOnChain: rawTotalSupply,
       participationRate,
       annualizedInflation,
     },
