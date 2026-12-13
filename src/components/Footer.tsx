@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react';
+
 import Logo from './Logo';
+import MarketMarquee from './MarketMarquee';
 import { Send, MessageCircle, ChartCandlestick } from 'lucide-react';
 
 const GithubIcon = ({ size = 20 }: { size?: number }) => (
@@ -67,21 +68,6 @@ const RESOURCE_LINKS = [
 ];
 
 export default function Footer() {
-  useEffect(() => {
-    const script = document.createElement('script');
-    script.src = 'https://files.coinmarketcap.com/static/widget/coinMarquee.js';
-  
-    script.onload = () => {
-      window.__WIDGET_INIT?.();
-    };
-  
-    document.body.appendChild(script);
-  
-    return () => {
-      script.remove();
-    };
-  }, []);
-  
   return (
     <footer id="community" className="relative bg-slate-950 border-t border-slate-800/60">
       <div className="absolute inset-0 bg-grid-pattern opacity-[0.02]" />
@@ -150,7 +136,21 @@ export default function Footer() {
           <p className="text-sm text-slate-500 max-w-2xl mx-auto">
             Not financial advice. Investments entail risks.
           </p>
-          <div id="coinmarketcap-widget-marquee" coins="1,1027,1839,74,2,7186,131,5370,328,52,5426,32196" currency="USD" theme="dark" transparent="false" show-symbol-logo="true"></div>
+
+          <div className="mt-6">
+            <MarketMarquee />
+            <div className="mt-2 text-center text-xs text-slate-500">
+                Market data provided by{' '}
+                <a
+                  href="https://coinmarketcap.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-slate-400 hover:text-sky-400 transition-colors underline underline-offset-2"
+                >
+                  CoinMarketCap
+                </a>
+              </div>
+          </div>
         </div>
       </div>
     </footer>
