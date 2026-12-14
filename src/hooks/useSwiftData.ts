@@ -78,6 +78,8 @@ const APPROVED_POOLS = [
   SWIFT_USDT_POOL,
   '0x34870e037b6ad0df305ee6dd4fa79a7cab85a0350c57f642be2e58b0bbda4743',
   '0x3ab35066ef2bd9421d8cc683d3fe4cf20fa66dd09a9039b538bad05fca2cfcba',
+  '0xc78d8f33c34fc9ee02671990ba075aa01c780caa372eb06afb98e73d9a04e858',
+  '0x2688a8d56f5995a8275850150c1bc8cb537db5a4e0791667f7e2123688066533',
 ];
 
 // Hardcoded historical statistics

@@ -120,7 +120,7 @@ export default function ChartSection({ data }: ChartSectionProps) {
                 title="Copy token contract address"
                 aria-label="Copy token contract address"
               >
-                <Copy size={12} />
+                <Copy size={12} className="relative -translate-y-[0.09rem]" />
                 {copied && (
                   <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 rounded bg-slate-800 text-emerald-400 text-xs whitespace-nowrap shadow-lg">
                     Copied!

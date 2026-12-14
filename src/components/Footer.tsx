@@ -85,7 +85,7 @@ export default function Footer() {
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <a
-              href="https://pancake.xyz/swap?inputCurrency=0x55d398326f99059fF775485246999027B3197955&outputCurrency=0x5549Ed1E008fEd5D7F242C60b524509E74DDA5EC"
+              href="https://dex.coinmarketcap.com/token/bsc/0x5549Ed1E008fEd5D7F242C60b524509E74DDA5EC/"
               target="_blank"
               rel="noopener noreferrer"
               className="group flex items-center gap-2 px-7 py-3.5 rounded-xl bg-sky-500 text-white font-semibold hover:bg-sky-400 transition-all duration-200 shadow-lg shadow-sky-500/25 hover:scale-105"
