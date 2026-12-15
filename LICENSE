@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) SwiftCash Developers
+Copyright © SwiftCash Developers
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -22,12 +22,6 @@ IN THE SOFTWARE.
 
 ---
 
-## Additional Disclaimer
-
-This software is provided for informational and operational purposes only. Its availability does not constitute any guarantee of uninterrupted operation, accuracy, reliability, security, or fitness for any particular purpose.
-
-The SwiftCash Developers make no representations or warranties regarding the software, the SwiftCash project, its website, or any associated services.
-
-Use of this software is entirely at your own risk. Users are responsible for evaluating the software and determining its suitability before using, modifying, distributing, or relying upon it.
-
-The SwiftCash Developers shall not be responsible for any loss, damage, financial loss, loss of digital assets, or other consequences arising from the use of, inability to use, or reliance upon this software, to the fullest extent permitted by applicable law.
+This software is provided without any guarantee of uninterrupted operation,
+accuracy, security or suitability for any particular purpose. Use of the
+software is entirely at your own risk.
