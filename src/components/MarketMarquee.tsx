@@ -35,8 +35,8 @@ const API_URL =
     `https://pro-api.coinmarketcap.com/public-api/v2/simple/price?id=${COINS.join(",")}&convert=USD&include_24h_change=true`;
 
 const CACHE_KEY = "cmc_market_data_v1";
-const CACHE_TTL = 5 * 60 * 1000;
-const RETRY_INTERVAL = 60 * 1000;
+const CACHE_TTL = 10 * 60 * 1000;
+const RETRY_INTERVAL = 5 * 60 * 1000;
 
 // Prevent duplicate requests during React Strict Mode development checks.
 let pendingRequest: Promise<Coin[]> | null = null;

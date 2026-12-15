@@ -10,7 +10,8 @@ const ENDPOINT =
   'https://api.goldsky.com/api/public/project_cmx6q83lig1bp01w2bx344sex/subgraphs/swiftcash-data/1.0.0/gn';
 
 const CACHE_KEY = 'swiftcash_rate_history_v1';
-const CACHE_DURATION = 5 * 60 * 1000;
+const CACHE_DURATION = 10 * 60 * 1000;
+const RETRY_INTERVAL = 5 * 60 * 1000;
 
 const PAGE_SIZE = 1000;
 const MAX_PAGES = 20;
@@ -81,15 +82,41 @@ export function useRateHistory() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
+    let mounted = true;
+    let timer: number | undefined;
 
-    (async () => {
+    function scheduleCheck(delay: number) {
+      if (timer !== undefined) {
+        window.clearTimeout(timer);
+      }
+
+      timer = window.setTimeout(checkCacheAndRefresh, delay);
+    }
+
+    async function checkCacheAndRefresh() {
+      if (!mounted) return;
+
       const cached = getCache();
 
-      if (cached && Date.now() - cached.fetchedAt < CACHE_DURATION) {
+      if (cached) {
         setPoints(cached.points);
         setLatestRate(cached.latestRate);
         setLoading(false);
+      }
+
+      const age = cached
+        ? Date.now() - cached.fetchedAt
+        : Infinity;
+
+      // Use cached data if it is still within the 10-minute TTL.
+      if (cached && age >= 0 && age < CACHE_DURATION) {
+        scheduleCheck(CACHE_DURATION - age);
+        return;
+      }
+
+      // Keep cached data and retry later if offline.
+      if (!navigator.onLine) {
+        scheduleCheck(RETRY_INTERVAL);
         return;
       }
 
@@ -107,7 +134,7 @@ export function useRateHistory() {
           if (batch.length < PAGE_SIZE) break;
         }
 
-        if (cancelled) return;
+        if (!mounted) return;
 
         if (all.length === 0) {
           throw new Error('no_data');
@@ -140,23 +167,39 @@ export function useRateHistory() {
         setPoints(data.points);
         setLatestRate(data.latestRate);
         setError(null);
-      } catch {
-        if (cancelled) return;
 
-        if (cached) {
-          setPoints(cached.points);
-          setLatestRate(cached.latestRate);
-          setError(null);
-        } else {
+        scheduleCheck(CACHE_DURATION);
+      } catch {
+        if (!mounted) return;
+
+        if (!cached) {
           setError('Unable to load interest rate history. Please try again later.');
         }
+
+        scheduleCheck(RETRY_INTERVAL);
       } finally {
-        if (!cancelled) setLoading(false);
+        if (mounted) setLoading(false);
       }
-    })();
+    }
+
+    function handleOnline() {
+      checkCacheAndRefresh();
+    }
+
+    // Load cached data or fetch if expired.
+    checkCacheAndRefresh();
+
+    // Retry when connectivity returns.
+    window.addEventListener('online', handleOnline);
 
     return () => {
-      cancelled = true;
+      mounted = false;
+
+      if (timer !== undefined) {
+        window.clearTimeout(timer);
+      }
+
+      window.removeEventListener('online', handleOnline);
     };
   }, []);
 

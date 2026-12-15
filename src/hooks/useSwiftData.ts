@@ -89,7 +89,8 @@ const MARKET_CAP_RANK = 5000;
 
 // Cache configuration
 const CACHE_KEY = 'swiftcash_market_data_v1';
-const CACHE_TTL = 5 * 60 * 1000;
+const CACHE_TTL = 10 * 60 * 1000;
+const RETRY_INTERVAL = 5 * 60 * 1000;
 
 // Historical data configuration
 const HISTORY_DAYS = 30;
@@ -526,22 +527,27 @@ export async function fetchOnChainStats(): Promise<OnChainData | null> {
   };
 }
 
+
 export function useSwiftData(): SwiftData {
   const [market, setMarket] = useState<SwiftMarketData | null>(null);
   const [stats, setStats] = useState<SwiftStats>(DEFAULT_STATS);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchData = useCallback(async (forceRefresh = false) => {
+  const fetchData = useCallback(async (forceRefresh = false): Promise<boolean> => {
     const cached = getCachedMarketData();
+
+    const age = cached ? Date.now() - cached.timestamp : Infinity;
 
     const cacheIsFresh =
       !forceRefresh &&
       cached !== null &&
-      Date.now() - cached.timestamp < CACHE_TTL;
+      age >= 0 &&
+      age < CACHE_TTL;
 
     let marketData: SwiftMarketData | null = null;
     let cacheTimestamp = Date.now();
+    let success = false;
 
     if (cacheIsFresh && cached) {
       marketData = cached.data;
@@ -550,6 +556,7 @@ export function useSwiftData(): SwiftData {
       setMarket(marketData);
       setLoading(false);
       setError(null);
+      success = true;
     } else {
       if (cached) {
         marketData = cached.data;
@@ -567,6 +574,7 @@ export function useSwiftData(): SwiftData {
 
         setMarket(marketData);
         saveCachedMarketData(marketData, cacheTimestamp);
+        success = true;
       } catch (e: unknown) {
         const msg = e instanceof Error ? e.message : 'unknown';
 
@@ -608,16 +616,85 @@ export function useSwiftData(): SwiftData {
         saveCachedMarketData(updatedMarket, cacheTimestamp);
       }
     }
+
+    return success;
   }, []);
 
   useEffect(() => {
-    void fetchData();
+    let mounted = true;
+    let timer: number | undefined;
 
-    const interval = setInterval(() => {
-      void fetchData();
-    }, CACHE_TTL);
+    function scheduleCheck(delay: number) {
+      if (timer !== undefined) {
+        window.clearTimeout(timer);
+      }
 
-    return () => clearInterval(interval);
+      timer = window.setTimeout(
+        checkCacheAndRefresh,
+        delay
+      );
+    }
+
+    async function checkCacheAndRefresh() {
+      if (!mounted) return;
+
+      const cached = getCachedMarketData();
+
+      const age = cached
+        ? Date.now() - cached.timestamp
+        : Infinity;
+
+      // Use cached data if it is still within the 10-minute TTL.
+      if (cached && age >= 0 && age < CACHE_TTL) {
+        await fetchData();
+
+        if (!mounted) return;
+
+        scheduleCheck(CACHE_TTL - age);
+        return;
+      }
+
+      // Keep cached data and retry later if offline.
+      if (!navigator.onLine) {
+        if (cached) {
+          setMarket(cached.data);
+        } else {
+          setError('Unable to fetch live market data. Please try again later.');
+        }
+
+        setLoading(false);
+        scheduleCheck(RETRY_INTERVAL);
+        return;
+      }
+
+      const success = await fetchData();
+
+      if (!mounted) return;
+
+      scheduleCheck(
+        success ? CACHE_TTL : RETRY_INTERVAL
+      );
+    }
+
+    function handleOnline() {
+      checkCacheAndRefresh();
+    }
+
+    // Load cached data or fetch if expired.
+    checkCacheAndRefresh();
+
+    // Retry when connectivity returns.
+    window.addEventListener('online', handleOnline);
+
+    return () => {
+      mounted = false;
+
+      if (timer !== undefined) {
+        window.clearTimeout(timer);
+      }
+
+      window.removeEventListener('online', handleOnline);
+    };
   }, [fetchData]);
 
   return {
