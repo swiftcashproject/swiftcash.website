@@ -1,7 +1,7 @@
 import Logo from './Logo';
 import type { SwiftData } from '@/hooks/useSwiftData';
 import { formatPrice, formatLargeNumber, formatPercent } from '@/utils/format';
-import { ArrowDownRight, ArrowUpRight, Zap, Rocket } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Zap, Rocket, ChartCandlestick } from 'lucide-react';
 
 interface HeroProps {
   data: SwiftData;
@@ -87,15 +87,24 @@ export default function Hero({ data }: HeroProps) {
         </div>
 
         {/* CTA buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 py-2">
           <a
             href="https://app.swiftcash.cc"
             target="_blank"
             rel="noopener noreferrer"
-            className="group flex items-center gap-2 px-7 py-3.5 rounded-xl bg-sky-500 text-white font-semibold hover:bg-sky-400 transition-all duration-200 shadow-lg shadow-sky-500/25 hover:shadow-sky-400/40 hover:scale-105"
+            className="group flex items-center gap-2 px-7 py-3.5 rounded-xl bg-sky-800 text-white font-semibold hover:bg-sky-700 transition-all duration-200 shadow-lg shadow-sky-800/25 hover:shadow-sky-700/40 hover:scale-105"
           >
             <Rocket size={18} className="group-hover:animate-icon-bounce" />
             Launch App
+          </a>
+          <a
+            href="https://tdex.swiftcash.cc"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group flex items-center gap-2 px-7 py-3.5 rounded-xl bg-sky-500 text-white font-semibold hover:bg-sky-400 transition-all duration-200 shadow-lg shadow-sky-500/25 hover:shadow-sky-400/40 hover:scale-105"
+          >
+            <ChartCandlestick size={18} className="group-hover:animate-icon-bounce" />
+            SwiftCash DEX
           </a>
           <a
             href="./assets/whitepaper.pdf"
