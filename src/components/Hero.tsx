@@ -92,18 +92,18 @@ export default function Hero({ data }: HeroProps) {
             href="https://app.swiftcash.cc"
             target="_blank"
             rel="noopener noreferrer"
-            className="group flex items-center gap-2 px-7 py-3.5 rounded-xl bg-sky-800 text-white font-semibold hover:bg-sky-700 transition-all duration-200 shadow-lg shadow-sky-800/25 hover:shadow-sky-700/40 hover:scale-105"
+            className="group flex items-center gap-2 px-7 py-3.5 rounded-xl bg-sky-700 text-white font-semibold hover:bg-sky-600 transition-all duration-200 shadow-lg shadow-sky-700/25 hover:shadow-sky-600/40 hover:scale-105"
           >
-            <Rocket size={18} className="group-hover:animate-icon-bounce" />
+            <Rocket size={18} className="group-hover:animate-rocket-launch" />
             Launch App
           </a>
           <a
-            href="https://tdex.swiftcash.cc"
+            href="https://dex.swiftcash.cc"
             target="_blank"
             rel="noopener noreferrer"
             className="group flex items-center gap-2 px-7 py-3.5 rounded-xl bg-sky-500 text-white font-semibold hover:bg-sky-400 transition-all duration-200 shadow-lg shadow-sky-500/25 hover:shadow-sky-400/40 hover:scale-105"
           >
-            <ChartCandlestick size={18} className="group-hover:animate-icon-bounce" />
+            <ChartCandlestick size={18} className="group-hover:animate-candle-flicker" />
             SwiftCash DEX
           </a>
           <a
