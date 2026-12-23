@@ -5,6 +5,7 @@ import ChartSection from '@/components/ChartSection';
 import Features from '@/components/Features';
 import Advantages from '@/components/Advantages';
 import Tokenomics from '@/components/Tokenomics';
+import SwiftCashDEX from '@/components/DEX';
 import History from '@/components/History';
 import Audits from '@/components/Audits';
 import Footer from '@/components/Footer';
@@ -22,6 +23,7 @@ function App() {
       <Features data={data} />
       <Advantages />
       <Tokenomics data={data} />
+      <SwiftCashDEX />
       <History />
       <Audits />
       <Footer />

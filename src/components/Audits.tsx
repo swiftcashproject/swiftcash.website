@@ -35,6 +35,16 @@ export default function Audits() {
                 <ExternalLink size={18} className="text-emerald-300 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
               </div>
             </a>
+            <a href="./assets/dex-audit.pdf" target="_blank" rel="noopener noreferrer" className="group flex items-center justify-between gap-6 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-5 transition-all duration-300 hover:border-emerald-400/50 hover:bg-emerald-500/15">
+              <div className="flex items-center gap-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-400/15 text-emerald-300"><ShieldCheck size={26} /></div>
+                <div><div className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">Security Audit</div><div className="text-white">DEX.sol review by OpenAI</div></div>
+              </div>
+              <div className="flex shrink-0 items-center gap-3">
+                <div className="text-right"><div className="text-3xl font-bold text-emerald-300">95<span className="text-base font-medium text-emerald-300/70">/100</span></div><div className="text-xs text-slate-400">View report</div></div>
+                <ExternalLink size={18} className="text-emerald-300 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
+              </div>
+            </a>
           </div>
         </div>
       </div>

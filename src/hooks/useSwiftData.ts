@@ -247,7 +247,7 @@ function calculatePriceChange(
 }
 
 async function fetchGeckoMarketData(): Promise<SwiftMarketData> {
-  // Request 1: Fetch all three approved pools.
+  // Request 1: Fetch all the listed pools.
   const poolsUrl =
     `${GECKO_API}/networks/${GECKO_NETWORK}/pools/multi/` +
     APPROVED_POOLS.join(',') +
@@ -619,7 +619,7 @@ export function useSwiftData(): SwiftData {
 
     return success;
   }, []);
-
+  
   useEffect(() => {
     let mounted = true;
     let timer: number | undefined;

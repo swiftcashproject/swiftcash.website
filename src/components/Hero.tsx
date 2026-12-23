@@ -1,7 +1,8 @@
+
 import Logo from './Logo';
 import type { SwiftData } from '@/hooks/useSwiftData';
 import { formatPrice, formatLargeNumber, formatPercent } from '@/utils/format';
-import { ArrowDownRight, ArrowUpRight, Zap, Rocket, ChartCandlestick } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Zap, Rocket } from 'lucide-react';
 
 interface HeroProps {
   data: SwiftData;
@@ -42,9 +43,16 @@ export default function Hero({ data }: HeroProps) {
         </h1>
 
         {/* Description */}
-        <p className="text-lg sm:text-xl text-slate-400 max-w-3xl mx-auto mb-10 leading-relaxed">
+        <p className="text-lg sm:text-xl text-slate-400 max-w-3xl mx-auto mb-6 leading-relaxed">
           SwiftCash is decentralized digital cash and a 100% Proof-of-Stake cryptocurrency. All newly issued tokens go to stakeholders through interest-bearing deposits, with no team or developer allocations to dilute their share. Stakeholders can hike or cut the annual rate, capped between 1% and 10% by the protocol. Interest compounds automatically, with no custodians or lock-in contracts.
         </p>
+
+        {/* Scroll indicator */}
+        <div className="flex justify-center mb-8 animate-bounce-slow">
+          <div className="w-6 h-10 rounded-full border-2 border-slate-600 flex items-start justify-center p-1.5">
+            <div className="w-1 h-2 rounded-full bg-slate-500" />
+          </div>
+        </div>
 
         {/* Live price card */}
         <div className="inline-flex flex-col sm:flex-row items-center gap-4 sm:gap-8 px-6 sm:px-10 py-6 rounded-2xl bg-slate-900/60 backdrop-blur-md border border-slate-800/60 shadow-2xl mb-10">
@@ -65,7 +73,7 @@ export default function Hero({ data }: HeroProps) {
               <div className="text-center">
                 <div className="text-xs text-slate-500 uppercase tracking-wider mb-1">24h Change</div>
                 <div
-                  className={`text-2xl sm:text-3xl font-bold flex items-center justify-center gap-1 ${ 
+                  className={`text-2xl sm:text-3xl font-bold flex items-center justify-center gap-1 ${
                     isPositive ? 'text-emerald-400' : 'text-red-400'
                   }`}
                 >
@@ -92,19 +100,10 @@ export default function Hero({ data }: HeroProps) {
             href="https://app.swiftcash.cc"
             target="_blank"
             rel="noopener noreferrer"
-            className="group flex items-center gap-2 px-7 py-3.5 rounded-xl bg-sky-700 text-white font-semibold hover:bg-sky-600 transition-all duration-200 shadow-lg shadow-sky-700/25 hover:shadow-sky-600/40 hover:scale-105"
+            className="group flex items-center gap-2 px-7 py-3.5 rounded-xl bg-sky-500 text-white font-semibold hover:bg-sky-400 transition-all duration-200 shadow-lg shadow-sky-500/25 hover:shadow-sky-400/40 hover:scale-105"
           >
             <Rocket size={18} className="group-hover:animate-rocket-launch" />
             Launch App
-          </a>
-          <a
-            href="https://dex.swiftcash.cc"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group flex items-center gap-2 px-7 py-3.5 rounded-xl bg-sky-500 text-white font-semibold hover:bg-sky-400 transition-all duration-200 shadow-lg shadow-sky-500/25 hover:shadow-sky-400/40 hover:scale-105"
-          >
-            <ChartCandlestick size={18} className="group-hover:animate-candle-flicker" />
-            SwiftCash DEX
           </a>
           <a
             href="./assets/whitepaper.pdf"
@@ -115,13 +114,6 @@ export default function Hero({ data }: HeroProps) {
             <Zap size={18} className="fill-slate-900 group-hover:animate-zap-bounce" />
             Whitepaper
           </a>
-        </div>
-      </div>
-
-      {/* Scroll indicator */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce-slow">
-        <div className="w-6 h-10 rounded-full border-2 border-slate-600 flex items-start justify-center p-1.5">
-          <div className="w-1 h-2 rounded-full bg-slate-500" />
         </div>
       </div>
     </section>

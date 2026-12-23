@@ -1,16 +1,15 @@
 import { useState, useEffect } from 'react';
 import Logo from './Logo';
-import { Menu, X, TextSearch, LampDesk, ChartNoAxesCombined, DatabaseZap, GitCompareArrows, ChartLine, CalendarClock, ShieldCogCorner, Handshake } from 'lucide-react';
+import { Menu, X, TextSearch, ChartNoAxesCombined, DatabaseZap, GitCompareArrows, ChartLine, CalendarClock, ShieldCogCorner, ChartCandlestick } from 'lucide-react';
 
 const NAV_LINKS = [
-  { label: 'Overview', href: '#overview', icon: <LampDesk size={19} /> },
   { label: 'Stats', href: '#stats', icon: <ChartNoAxesCombined size={19} /> },
   { label: 'Features', href: '#features', icon: <DatabaseZap size={19} /> },
   { label: 'Advantages', href: '#advantages', icon: <GitCompareArrows size={19} /> },
   { label: 'Tokenomics', href: '#tokenomics', icon: <ChartLine size={19} /> },
+  { label: 'DEX', href: '#dex', icon: <ChartCandlestick size={19} /> },
   { label: 'History', href: '#history', icon: <CalendarClock size={19} /> },
   { label: 'Audits', href: '#audits', icon: <ShieldCogCorner size={19} /> },
-  { label: 'Community', href: '#community', icon: <Handshake size={19} /> },
 ];
 
 export default function Navbar() {
@@ -40,7 +39,7 @@ export default function Navbar() {
             </span>
           </a>
 
-          <div className="hidden min-[1244px]:flex items-center gap-7">
+          <div className="hidden min-[1074px]:flex items-center gap-7">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
@@ -63,7 +62,7 @@ export default function Navbar() {
           </div>
 
           <button
-            className="min-[1244px]:hidden text-slate-300 hover:text-white"
+            className="min-[1074px]:hidden text-slate-300 hover:text-white"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Toggle menu"
           >
@@ -72,7 +71,7 @@ export default function Navbar() {
         </div>
 
         {mobileOpen && (
-          <div className="min-[1244px]:hidden pb-4 flex flex-col gap-3 animate-fade-in max-h-[calc(100vh-4rem)] overflow-y-auto">
+          <div className="min-[1074px]:hidden pb-4 flex flex-col gap-3 animate-fade-in max-h-[calc(100vh-4rem)] overflow-y-auto">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
