@@ -47,16 +47,16 @@ const FEATURES: Feature[] = [
   },
   {
     icon: <GraphStar size={28} />,
-    title: 'Ownerless Contracts',
+    title: 'Ownerless Smart Contract',
     description:
-      'Smart contracts have no privileged owner(s), administrator(s) or upgrade mechanism via proxies. The DAO can only change the revenue address or update the new market creation fee.',
+      'The DEX\'s smart contract has no privileged owner(s), administrator(s) or upgrade mechanism via proxies. The DAO can only update the revenue address or change the fee for creating new markets.',
     accent: 'text-indigo-400 bg-indigo-500/10',
   },
   {
     icon: <MonitorActivity size={28} />,
     title: 'Independent Desktop Apps',
     description:
-      'Open-source native applications for Windows, macOS and Linux provide independent and seamless access to the DEX contracts without relying on the SwiftCash website or domain.',
+      'Open-source native applications for Windows, macOS and Linux provide independent and seamless access to the DEX\'s smart contract without reliance on the SwiftCash website or domain.',
     accent: 'text-cyan-400 bg-cyan-500/10',
   },
 ];
@@ -65,7 +65,7 @@ export default function SwiftCashDEX() {
   return (
     <section
       id="dex"
-      className="relative py-24 bg-gradient-to-b from-slate-950 to-slate-900"
+      className="relative py-24"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-14">
