@@ -11,7 +11,7 @@ export default function Audits() {
           </div>
           <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">Smart Contract Reviews</h2>
           <p className="text-slate-400 max-w-3xl mx-auto text-lg mb-10">
-            SwiftCash contracts are verified and open source, with their code publicly available on the BNB blockchain explorer. Additionally, SWIFT contracts have undergone independent security assessments by OpenAI using multiple analysis engines.
+            SwiftCash contracts are verified and open source, with their source code publicly available on BNB explorers. Additionally, SWIFT contracts have undergone independent security audits by OpenAI using multiple analysis engines.
           </p>
 
           <div className="space-y-4 text-left">

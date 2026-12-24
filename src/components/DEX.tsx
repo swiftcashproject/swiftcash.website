@@ -1,12 +1,13 @@
 
 import {
   ChartCandlestick,
-  Earth,
+  Network,
   LayoutFreeform,
   Eraser,
-  Wallet,
-  GraphStar,
+  WalletMinimal,
+  Share2,
   MonitorActivity,
+  ArrowBigDownDash,
 } from 'lucide-react';
 
 interface Feature {
@@ -18,45 +19,45 @@ interface Feature {
 
 const FEATURES: Feature[] = [
   {
-    icon: <Earth size={28} />,
+    icon: <Network size={28} />,
     title: 'Multi-Chain Support',
     description:
-      'SwiftCash DEX is deployed across multiple EVMs(BNB Chain, LitVM, Base, Polygon, etc), giving users the flexibility to access decentralized order book trading on their preferred network.',
+      'SwiftCash DEX is deployed across multiple EVMs(BNB, LitVM, Polygon, etc), giving users the flexibility to access decentralized trading on their preferred network.',
     accent: 'text-sky-400 bg-sky-500/10',
   },
   {
     icon: <LayoutFreeform size={28} />,
     title: '0% Maker Fees',
     description:
-      'Place limit orders with 0% maker fees forever. Takers will only pay 0.1% when executing against existing orders, keeping execution friction low, particularly in tight market conditions.',
+      'Place limit orders with 0% maker fees forever. Takers will only have to pay 0.1%, keeping execution friction low, particularly in tight market conditions.',
     accent: 'text-emerald-400 bg-emerald-500/10',
   },
   {
     icon: <Eraser size={28} />,
     title: 'Deflationary Economics',
     description:
-      '100% of the DEX revenue is used to buy and burn SWIFT. Every unit of revenue contributes to put deflationary pressure on the SwiftCash supply, potentially reducing its inflation to zero.',
+      '100% of the DEX\'s revenue will buy and burn SWIFT. Every unit of revenue puts deflationary pressure on the SwiftCash supply, pushing its inflation down.',
     accent: 'text-orange-400 bg-orange-500/10',
   },
   {
-    icon: <Wallet size={28} />,
+    icon: <WalletMinimal size={28} />,
     title: 'Non-Custodial Trading',
     description:
-      'Trade directly from your own wallet without depositing funds into a centralised exchange or surrendering custody. You retain full control and ownership of your assets at all times.',
+      'Trade directly from your own wallet without depositing funds into a centralised exchange or surrendering custody. You retain full control of your assets.',
     accent: 'text-blue-400 bg-blue-500/10',
   },
   {
-    icon: <GraphStar size={28} />,
-    title: 'Ownerless Smart Contract',
+    icon: <Share2 size={28} />,
+    title: 'Immutable Smart Contract',
     description:
-      'The DEX\'s smart contract has no privileged owner(s), administrator(s) or upgrade mechanism via proxies. The DAO can only update the revenue address or change the fee for creating new markets.',
+      'SwiftCash DEX\'s smart contract has no privileged owner(s), administrator(s) or upgrade mechanism via proxies. No one can ever change the code or trading fees.',
     accent: 'text-indigo-400 bg-indigo-500/10',
   },
   {
     icon: <MonitorActivity size={28} />,
-    title: 'Independent Desktop Apps',
+    title: 'Autonomous Desktop Apps',
     description:
-      'Open-source native applications for Windows, macOS and Linux provide independent and seamless access to the DEX\'s smart contract without reliance on the SwiftCash website or domain.',
+      'Native apps for Windows, macOS and Linux provide independent access to the DEX\'s smart contract, without reliance on the SwiftCash website or domain.',
     accent: 'text-cyan-400 bg-cyan-500/10',
   },
 ];
@@ -114,7 +115,8 @@ export default function SwiftCashDEX() {
           ))}
         </div>
 
-        <div className="mt-12 flex justify-center">
+        {/* CTA buttons */}
+        <div className="mt-12 flex flex-col sm:flex-row items-center justify-center gap-4 py-2">
           <a
             href="https://dex.swiftcash.cc"
             target="_blank"
@@ -122,7 +124,16 @@ export default function SwiftCashDEX() {
             className="group flex items-center gap-2 px-7 py-3.5 rounded-xl bg-sky-500 text-white font-semibold hover:bg-sky-400 transition-all duration-200 shadow-lg shadow-sky-500/25 hover:shadow-sky-400/40 hover:scale-105"
           >
             <ChartCandlestick size={18} className="group-hover:animate-candle-flicker" />
-            Launch SwiftCash DEX
+            Launch DEX
+          </a>
+          <a
+            href="https://github.com/swiftcashproject/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group flex items-center gap-2 px-7 py-3.5 rounded-xl bg-slate-100 text-slate-900 font-semibold hover:bg-white transition-all duration-200 shadow-lg shadow-white/10 hover:scale-105"
+          >
+            <ArrowBigDownDash size={18} className="fill-slate-900 group-hover:animate-download" />
+            Download App
           </a>
         </div>
       </div>
