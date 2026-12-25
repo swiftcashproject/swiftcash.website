@@ -16,13 +16,13 @@ const FEATURES: Feature[] = [
   {
     icon: <BriefcasePlus size={28} />,
     title: 'Guaranteed Interest',
-    description: 'Earn 1% to 10% APR paid directly by the SwiftCash protocol. Interest is calculated, minted and guaranteed by a decentralized and ownerless smart contract.',
+    description: 'Earn 1% to 10% APR paid directly by the SwiftCash protocol. Interest is calculated, minted and guaranteed by a decentralized and immutable smart contract.',
     accent: 'text-sky-400 bg-sky-500/10',
   },
   {
     icon: <Wallet size={28} />,
     title: 'Non-Custodial Staking',
-    description: 'Your stake remains in your own wallet while it accumulates interest. No third party, or custodian will be able to access your funds. You maintain full ownership.',
+    description: 'Your deposits remain in a 100% ownerless contract while accumulating interest. No third party or custodian can access your funds. You maintain full ownership.',
     accent: 'text-blue-400 bg-blue-500/10',
   },
   {
