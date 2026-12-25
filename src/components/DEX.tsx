@@ -43,7 +43,7 @@ const FEATURES: Feature[] = [
     icon: <WalletMinimal size={28} />,
     title: 'Non-Custodial Trading',
     description:
-      'Trade directly from your own wallet without depositing funds into a centralised exchange or surrendering custody. You retain full control of your assets.',
+      'Trade directly from your own wallet without depositing funds into a centralized exchange or surrendering custody. You retain full control of your assets.',
     accent: 'text-blue-400 bg-blue-500/10',
   },
   {
