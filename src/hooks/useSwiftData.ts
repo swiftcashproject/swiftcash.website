@@ -55,7 +55,7 @@ const DEFAULT_STATS: SwiftStats = {
 // BNB Smart Chain mainnet
 const RPC_URL = 'https://bsc-dataseed.bnbchain.org';
 const TOKEN_ADDRESS = '0x5549Ed1E008fEd5D7F242C60b524509E74DDA5EC';
-const PROTOCOL_LIQUIDITY = '0xBbc6fC2e26dCdf41C6a7bD05ea2D15fdCcF9bDc4';
+const PROTOCOL_LIQUIDITY = '0x186BA3E093e68679bAFe7C5E6944212953105649';
 
 const RATE_FIXED_POINT = 1e25;
 const TOKEN_DECIMALS = 1e18;
@@ -75,11 +75,17 @@ const SWIFT_USDT_POOL =
   '0x4743b91c256281acf8418bfc40cbfd8da89d9e02a9a2f691a71596a09203a3bb';
 
 const APPROVED_POOLS = [
+  //PancakeSwap
   SWIFT_USDT_POOL,
   '0x34870e037b6ad0df305ee6dd4fa79a7cab85a0350c57f642be2e58b0bbda4743',
   '0x3ab35066ef2bd9421d8cc683d3fe4cf20fa66dd09a9039b538bad05fca2cfcba',
   '0xc78d8f33c34fc9ee02671990ba075aa01c780caa372eb06afb98e73d9a04e858',
   '0x2688a8d56f5995a8275850150c1bc8cb537db5a4e0791667f7e2123688066533',
+  //UniSwap
+  '0x0045aa39d90d76420138cf67e531af79b29f533a3599ddcefb281795756455fa',
+  '0x9df2de06aa0ac44af10bf5de455dab5d432138a9dda2ab53247fa7ff5408c4b1',
+  '0xbd2c5ee2b2057e25fc5e585f7b0aafcf9d5972c150eafea0a5cccf54ef263ca2',
+  '0x695e99de47905de1a0d8db7f3b756fc6024e1304314dbe07264e4e7c7a878edb',
 ];
 
 // Hardcoded historical statistics
