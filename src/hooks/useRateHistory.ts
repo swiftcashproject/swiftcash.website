@@ -10,8 +10,8 @@ const ENDPOINT =
   'https://api.goldsky.com/api/public/project_cmx6q83lig1bp01w2bx344sex/subgraphs/swiftcash-data/1.0.0/gn';
 
 const CACHE_KEY = 'swiftcash_rate_history_v1';
-const CACHE_DURATION = 10 * 60 * 1000;
-const RETRY_INTERVAL = 5 * 60 * 1000;
+const CACHE_DURATION = 20 * 60 * 1000;
+const RETRY_INTERVAL = 10 * 60 * 1000;
 
 const PAGE_SIZE = 1000;
 const MAX_PAGES = 20;

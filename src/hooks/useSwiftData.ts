@@ -95,8 +95,8 @@ const MARKET_CAP_RANK = 5000;
 
 // Cache configuration
 const CACHE_KEY = 'swiftcash_market_data_v1';
-const CACHE_TTL = 10 * 60 * 1000;
-const RETRY_INTERVAL = 5 * 60 * 1000;
+const CACHE_TTL = 20 * 60 * 1000;
+const RETRY_INTERVAL = 10 * 60 * 1000;
 
 // Historical data configuration
 const HISTORY_DAYS = 30;
