@@ -84,7 +84,7 @@ export default function Hero({ data }: HeroProps) {
                 )}
               </div>
 
-              <div className="hidden sm:block w-px h-14 bg-slate-700" />
+              <div className="w-full h-px sm:w-px sm:h-14 bg-slate-700/70" />
 
               <div className="text-center">
                 <div className="text-xs text-slate-500 uppercase tracking-wider mb-1">24h Change</div>
@@ -108,7 +108,7 @@ export default function Hero({ data }: HeroProps) {
                 )}
               </div>
 
-              <div className="hidden sm:block w-px h-14 bg-slate-700" />
+              <div className="w-full h-px sm:w-px sm:h-14 bg-slate-700/70" />
 
               <div className="text-center">
                 <div className="text-xs text-slate-500 uppercase tracking-wider mb-1">Market Cap</div>
