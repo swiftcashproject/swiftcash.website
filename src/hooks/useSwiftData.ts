@@ -2,13 +2,16 @@ import { useState, useEffect, useCallback } from 'react';
 
 export interface SwiftMarketData {
   price: number;
+  priceLtc: number;
   marketCap: number;
+  marketCapLtc: number;
   volume24h: number;
   liquidity: number;
   circulatingSupply: number;
   totalSupply: number;
   maxSupply: number | string | null;
   priceChange24h: number;
+  priceChange24hLtc: number;
   priceChange7d: number;
   priceChange30d: number;
   ath: number;
@@ -73,6 +76,8 @@ const GECKO_NETWORK = 'bsc';
 
 const SWIFT_USDT_POOL =
   '0x4743b91c256281acf8418bfc40cbfd8da89d9e02a9a2f691a71596a09203a3bb';
+const SWIFT_LTC_POOL =
+  '0xbd2c5ee2b2057e25fc5e585f7b0aafcf9d5972c150eafea0a5cccf54ef263ca2';
 
 const APPROVED_POOLS = [
   //PancakeSwap
@@ -82,9 +87,9 @@ const APPROVED_POOLS = [
   '0xc78d8f33c34fc9ee02671990ba075aa01c780caa372eb06afb98e73d9a04e858',
   '0x2688a8d56f5995a8275850150c1bc8cb537db5a4e0791667f7e2123688066533',
   //UniSwap
+  SWIFT_LTC_POOL,
   '0x0045aa39d90d76420138cf67e531af79b29f533a3599ddcefb281795756455fa',
   '0x9df2de06aa0ac44af10bf5de455dab5d432138a9dda2ab53247fa7ff5408c4b1',
-  '0xbd2c5ee2b2057e25fc5e585f7b0aafcf9d5972c150eafea0a5cccf54ef263ca2',
   '0x695e99de47905de1a0d8db7f3b756fc6024e1304314dbe07264e4e7c7a878edb',
 ];
 
@@ -120,6 +125,9 @@ interface GeckoPool {
     address?: string;
     base_token_price_usd?: string;
     quote_token_price_usd?: string;
+    price_change_percentage?: {
+      h24?: string;
+    };
     volume_usd?: {
       h24?: string;
     };
@@ -230,6 +238,48 @@ function getPoolTokenPrice(pool: GeckoPool): number {
   return 0;
 }
 
+function getPoolQuoteUsdPrice(pool: GeckoPool): number {
+  const tokenAddress = TOKEN_ADDRESS.toLowerCase();
+
+  const baseTokenId =
+    pool.relationships?.base_token?.data?.id?.toLowerCase() ?? '';
+
+  const quoteTokenId =
+    pool.relationships?.quote_token?.data?.id?.toLowerCase() ?? '';
+
+  if (baseTokenId.endsWith(tokenAddress)) {
+    return toNumber(pool.attributes.quote_token_price_usd);
+  }
+
+  if (quoteTokenId.endsWith(tokenAddress)) {
+    return toNumber(pool.attributes.base_token_price_usd);
+  }
+
+  return 0;
+}
+
+function getPoolOhlcvTokenParam(pool: GeckoPool): 'base' | 'quote' {
+  const tokenAddress = TOKEN_ADDRESS.toLowerCase();
+  const quoteTokenId =
+    pool.relationships?.quote_token?.data?.id?.toLowerCase() ?? '';
+
+  // In GeckoTerminal OHLCV, `token=quote` inverts the chart to quote-token terms.
+  return quoteTokenId.endsWith(tokenAddress) ? 'quote' : 'base';
+}
+
+function parseSortedCandles(response: GeckoOHLCVResponse | null): number[][] {
+  const rawCandles = response?.data?.attributes?.ohlcv_list ?? [];
+
+  return rawCandles
+    .filter(
+      (candle) =>
+        Array.isArray(candle) &&
+        candle.length >= 6 &&
+        candle.every((value) => Number.isFinite(value))
+    )
+    .sort((a, b) => a[0] - b[0]);
+}
+
 function calculatePriceChange(
   candles: number[][],
   currentPrice: number,
@@ -264,7 +314,7 @@ async function fetchGeckoMarketData(): Promise<SwiftMarketData> {
     `${GECKO_API}/networks/${GECKO_NETWORK}/pools/` +
     `${SWIFT_USDT_POOL}/ohlcv/hour` +
     `?aggregate=1&limit=${HOURLY_CANDLES}` +
-    `&currency=usd&token=${TOKEN_ADDRESS}`;
+    `&currency=usd&token=base`;
 
   const [poolResponse, candleResponse] = await Promise.all([
     fetchGeckoJson<{ data?: GeckoPool[] }>(poolsUrl),
@@ -273,7 +323,7 @@ async function fetchGeckoMarketData(): Promise<SwiftMarketData> {
 
   const pools = poolResponse.data ?? [];
 
-  // Ensure all three configured pools were returned.
+  // Ensure all configured pools were returned.
   for (const address of APPROVED_POOLS) {
     const found = pools.some(
       (pool) => getPoolAddress(pool) === address.toLowerCase()
@@ -292,6 +342,22 @@ async function fetchGeckoMarketData(): Promise<SwiftMarketData> {
   if (!referencePool) {
     throw new Error('reference_pool_missing');
   }
+
+  const ltcPool = pools.find(
+    (pool) =>
+      getPoolAddress(pool) === SWIFT_LTC_POOL.toLowerCase()
+  );
+
+  // Request 3 (non-fatal): Fetch hourly SWIFT/LTC candles in token terms for 24h ratio change.
+  const ltcTokenParam = ltcPool ? getPoolOhlcvTokenParam(ltcPool) : 'quote';
+  const ltcCandlesUrl =
+    `${GECKO_API}/networks/${GECKO_NETWORK}/pools/` +
+    `${SWIFT_LTC_POOL}/ohlcv/hour` +
+    `?aggregate=1&limit=30&currency=token&token=${ltcTokenParam}`;
+
+  const ltcCandleResponse = await fetchGeckoJson<GeckoOHLCVResponse>(
+    ltcCandlesUrl
+  ).catch(() => null);
 
   // Aggregate volume and liquidity across approved pools only.
   const volume24h = pools.reduce(
@@ -313,18 +379,11 @@ async function fetchGeckoMarketData(): Promise<SwiftMarketData> {
     throw new Error('invalid_reference_price');
   }
 
-  // Candle format: [timestamp, open, high, low, close, volume].
-  const rawCandles =
-    candleResponse.data?.attributes?.ohlcv_list ?? [];
+  const ltcUsdPrice = ltcPool ? getPoolQuoteUsdPrice(ltcPool) : 0;
+  const priceLtc = ltcUsdPrice > 0 ? price / ltcUsdPrice : 0;
 
-  const candles = rawCandles
-    .filter(
-      (candle) =>
-        Array.isArray(candle) &&
-        candle.length >= 6 &&
-        candle.every((value) => Number.isFinite(value))
-    )
-    .sort((a, b) => a[0] - b[0]);
+  // Candle format: [timestamp, open, high, low, close, volume].
+  const candles = parseSortedCandles(candleResponse);
 
   if (candles.length === 0) {
     throw new Error('no_historical_data');
@@ -356,16 +415,26 @@ async function fetchGeckoMarketData(): Promise<SwiftMarketData> {
     (candle) => candle[4]
   );
 
+  const priceChange24h = calculatePriceChange(candles, price, 24);
+  const ltcCandles = parseSortedCandles(ltcCandleResponse);
+  const priceChange24hLtc =
+    priceLtc > 0 && ltcCandles.length > 0
+      ? calculatePriceChange(ltcCandles, priceLtc, 24)
+      : 0;
+
   return {
     price,
+    priceLtc,
     marketCap: 0,
+    marketCapLtc: 0,
     volume24h,
     liquidity,
     circulatingSupply: 0,
     totalSupply: 0,
     maxSupply: '∞',
 
-    priceChange24h: calculatePriceChange(candles, price, 24),
+    priceChange24h,
+    priceChange24hLtc,
     priceChange7d: calculatePriceChange(candles, price, 24 * 7),
     priceChange30d: calculatePriceChange(candles, price, 24 * 30),
 
@@ -615,6 +684,8 @@ export function useSwiftData(): SwiftData {
           totalSupply: onChain.virtualTotalSupply,
           marketCap:
             marketData.price * onChain.circulatingSupply,
+          marketCapLtc:
+            marketData.priceLtc * onChain.circulatingSupply,
           maxSupply: '∞',
         };
 

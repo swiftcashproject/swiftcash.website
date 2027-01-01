@@ -1,7 +1,13 @@
-
 import Logo from './Logo';
 import type { SwiftData } from '@/hooks/useSwiftData';
-import { formatPrice, formatLargeNumber, formatPercent } from '@/utils/format';
+import {
+  formatPrice,
+  formatLargeNumber,
+  formatPercent,
+  formatLtcPrice,
+  formatLtcMarketCap,
+  LTC_SYMBOL,
+} from '@/utils/format';
 import { ArrowDownRight, ArrowUpRight, Zap, Rocket } from 'lucide-react';
 
 interface HeroProps {
@@ -12,6 +18,9 @@ export default function Hero({ data }: HeroProps) {
   const market = data.market;
   const change24h = market?.priceChange24h ?? 0;
   const isPositive = change24h >= 0;
+
+  const change24hLtc = market?.priceChange24hLtc;
+  const isPositiveLtc = (change24hLtc ?? 0) >= 0;
 
   return (
     <section id="overview" className="relative min-h-screen flex items-center justify-center overflow-hidden pt-16">
@@ -68,8 +77,15 @@ export default function Hero({ data }: HeroProps) {
                 <div className="text-2xl sm:text-3xl font-bold text-white">
                   {formatPrice(market.price)}
                 </div>
+                {market.priceLtc != null && market.priceLtc > 0 && (
+                  <div className="text-xs sm:text-sm font-medium text-slate-400 mt-1 tabular-nums">
+                    {formatLtcPrice(market.priceLtc)}
+                  </div>
+                )}
               </div>
-              <div className="hidden sm:block w-px h-12 bg-slate-700" />
+
+              <div className="hidden sm:block w-px h-14 bg-slate-700" />
+
               <div className="text-center">
                 <div className="text-xs text-slate-500 uppercase tracking-wider mb-1">24h Change</div>
                 <div
@@ -80,13 +96,30 @@ export default function Hero({ data }: HeroProps) {
                   {isPositive ? <ArrowUpRight size={24} /> : <ArrowDownRight size={24} />}
                   {formatPercent(change24h)}
                 </div>
+                {change24hLtc != null && (
+                  <div
+                    className={`text-xs sm:text-sm font-medium flex items-center justify-center gap-0.5 mt-1 tabular-nums ${
+                      isPositiveLtc ? 'text-emerald-400/80' : 'text-red-400/80'
+                    }`}
+                  >
+                    {isPositiveLtc ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />}
+                    {formatPercent(change24hLtc)} {LTC_SYMBOL}
+                  </div>
+                )}
               </div>
-              <div className="hidden sm:block w-px h-12 bg-slate-700" />
+
+              <div className="hidden sm:block w-px h-14 bg-slate-700" />
+
               <div className="text-center">
                 <div className="text-xs text-slate-500 uppercase tracking-wider mb-1">Market Cap</div>
                 <div className="text-2xl sm:text-3xl font-bold text-white">
                   {formatLargeNumber(market.marketCap)}
                 </div>
+                {market.marketCapLtc != null && market.marketCapLtc > 0 && (
+                  <div className="text-xs sm:text-sm font-medium text-slate-400 mt-1 tabular-nums">
+                    {formatLtcMarketCap(market.marketCapLtc)}
+                  </div>
+                )}
               </div>
             </>
           ) : (
