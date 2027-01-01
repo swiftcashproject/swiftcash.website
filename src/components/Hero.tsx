@@ -6,7 +6,7 @@ import {
   formatPercent,
   formatLtcPrice,
   formatLtcMarketCap,
-  LTC_SYMBOL,
+  LTC_CHANGE_LABEL,
 } from '@/utils/format';
 import { ArrowDownRight, ArrowUpRight, Zap, Rocket } from 'lucide-react';
 
@@ -103,7 +103,7 @@ export default function Hero({ data }: HeroProps) {
                     }`}
                   >
                     {isPositiveLtc ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />}
-                    {formatPercent(change24hLtc)} {LTC_SYMBOL}
+                    {formatPercent(change24hLtc)} {LTC_CHANGE_LABEL}
                   </div>
                 )}
               </div>

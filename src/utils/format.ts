@@ -1,4 +1,5 @@
 export const LTC_SYMBOL = 'Ł';
+export const LTC_CHANGE_LABEL = 'ŁTC';
 
 export function formatPrice(value: number): string {
   if (value === 0) return '$0.00';
@@ -9,14 +10,14 @@ export function formatPrice(value: number): string {
 }
 
 export function formatLtcPrice(value: number): string {
-  if (!Number.isFinite(value) || value === 0) return `0.00 ${LTC_SYMBOL}`;
+  if (!Number.isFinite(value) || value === 0) return `${LTC_SYMBOL}0.00000000`;
   if (value < 1) {
-    return `${value.toFixed(8).replace(/\.?0+$/, '')} ${LTC_SYMBOL}`;
+    return `${LTC_SYMBOL}${value.toFixed(8)}`;
   }
-  return `${value.toLocaleString('en-US', {
+  return `${LTC_SYMBOL}${value.toLocaleString('en-US', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  })} ${LTC_SYMBOL}`;
+  })}`;
 }
 
 export function formatLargeNumber(value: number): string {
@@ -27,11 +28,11 @@ export function formatLargeNumber(value: number): string {
 }
 
 export function formatLtcMarketCap(value: number): string {
-  if (!Number.isFinite(value)) return `0.00 ${LTC_SYMBOL}`;
-  return `${value.toLocaleString('en-US', {
+  if (!Number.isFinite(value)) return `${LTC_SYMBOL}0.00`;
+  return `${LTC_SYMBOL}${value.toLocaleString('en-US', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  })} ${LTC_SYMBOL}`;
+  })}`;
 }
 
 export function formatSupply(value: number): string {
